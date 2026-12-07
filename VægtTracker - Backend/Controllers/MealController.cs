@@ -3,18 +3,38 @@ using Backend_Classes.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Backend_Classes.Interfaces;
 
 namespace VægtTracker___Backend.Controllers
 {
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
+
     public class MealController : Controller
     {
-        private readonly MealRepository _repo;
 
-        private int CurrentUserId =>
-        int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        private readonly MealRepository _repo;
+        private readonly UserRepository _userRepo;
+
+        public MealController(MealRepository repo, IUserRepository userRepo)
+        {
+            _repo = repo;
+            _userRepo = (UserRepository?)userRepo;   
+        }
+
+        private int CurrentUserId
+        {
+            get
+            {
+                string? email = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                             ?? User.FindFirstValue(ClaimTypes.Email);
+
+                User? user = _userRepo.GetAllUsers().FirstOrDefault(u => u.Email == email);
+                if (user == null) throw new UnauthorizedAccessException();
+                return user.Id;
+            }
+        }
 
         [HttpGet]
         public IEnumerable<Meal> Get() => _repo.GetByUser(CurrentUserId);

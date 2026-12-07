@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Text.Json.Serialization;
+
 
 namespace Backend_Classes.Models;
 
@@ -11,7 +11,6 @@ public class Meal : IHasId
     public int Id { get; set; }
     public string Måltidstype { get; set; } = "";
 
-    [JsonIgnore]
     public List<Ingredient> Ingredienser { get; set; } = new();
 
     public int UserId { get; set; }
