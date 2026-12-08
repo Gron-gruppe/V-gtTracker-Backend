@@ -8,6 +8,8 @@ namespace Backend_Classes.Models;
 
 public partial class WeightDBContext : DbContext
 {
+    public virtual DbSet<Meal> Meals { get; set; }
+    public virtual DbSet<MealItem> MealItems { get; set; }
     public WeightDBContext()
     {
     }
@@ -84,6 +86,26 @@ public partial class WeightDBContext : DbContext
                 .IsRequired()
                 .HasMaxLength(1000);
         });
+
+        modelBuilder.Entity<Meal>(entity =>
+        {
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.Id).ValueGeneratedOnAdd();
+
+            entity.HasMany(m => m.Items)
+                  .WithOne()
+                  .HasForeignKey(i => i.MealId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(m => m.Items).AutoInclude();
+        });
+
+        modelBuilder.Entity<MealItem>(entity =>
+        {
+            entity.HasKey(i => i.Id);
+        });
+
+        modelBuilder.Entity<Meal>().Ignore(m => m.Ingredienser);
 
         OnModelCreatingPartial(modelBuilder);
     }
