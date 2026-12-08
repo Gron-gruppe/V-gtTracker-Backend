@@ -17,16 +17,48 @@ public partial class WeightDBContext : DbContext
     {
     }
 
+    public virtual DbSet<MealItems> MealItems { get; set; }
+
+    public virtual DbSet<Meals> Meals { get; set; }
+
     public virtual DbSet<SimpleIngredient> SimpleIngredient { get; set; }
 
     public virtual DbSet<User> User { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=jojserver.database.windows.net;Initial Catalog=WeightDB;Persist Security Info=True;User ID=JonasBoyeJensen;Password=-y3GBpGWLFW.LXdduzUf;Trust Server Certificate=True");
+        => optionsBuilder.UseSqlServer("Data Source=jojserver.database.windows.net;Initial Catalog=WeightDB;Persist Security Info=True;User ID=JonasBoyeJensen;Password=-y3GBpGWLFW.LXdduzUf;Encrypt=True;Trust Server Certificate=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<MealItems>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__MealItem__3214EC077A6648AA");
+
+            entity.Property(e => e.Name)
+                .IsRequired()
+                .HasMaxLength(200)
+                .HasDefaultValue("");
+
+            entity.HasOne(d => d.Meal).WithMany(p => p.MealItems)
+                .HasForeignKey(d => d.MealId)
+                .HasConstraintName("FK_MealItems_Meals");
+        });
+
+        modelBuilder.Entity<Meals>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Meals__3214EC077544C694");
+
+            entity.Property(e => e.Måltidstype)
+                .IsRequired()
+                .HasMaxLength(100)
+                .HasDefaultValue("");
+            entity.Property(e => e.Name)
+                .IsRequired()
+                .HasMaxLength(200)
+                .HasDefaultValue("");
+        });
+
         modelBuilder.Entity<SimpleIngredient>(entity =>
         {
             entity.HasKey(e => e.Barcode).HasName("PK__tmp_ms_x__177800D228A94EE5");
