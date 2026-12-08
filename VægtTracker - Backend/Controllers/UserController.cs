@@ -4,6 +4,7 @@ using Backend_Classes.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace VægtTracker___Backend.Controllers;
 
@@ -69,4 +70,49 @@ public class UserController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+
+    [Authorize]
+    [HttpGet("CalorieGoal")]
+    public ActionResult<int?> GetCalorieGoal()
+    {
+        string? email = User.FindFirst(ClaimTypes.Email)?.Value;
+
+        if (string.IsNullOrEmpty(email))
+            return Unauthorized();
+
+        User user = _repo.GetUserByEmail(email);
+
+        if (user == null)
+            return NotFound();
+
+        return Ok(user.CalorieGoal);
+    }
+
+    [Authorize]
+    [HttpPut("CalorieGoal")]
+    public ActionResult SaveCalorieGoal([FromBody] UpdateCalorieGoalRequest request)
+    {
+        if (request.CalorieGoal is < 1 or > 10000)
+            return BadRequest("Kaloriemålet skal være mellem 1 og 10000.");
+
+        string? email = User.FindFirst(ClaimTypes.Email)?.Value;
+
+        if (string.IsNullOrEmpty(email))
+            return Unauthorized();
+
+        User user = _repo.GetUserByEmail(email);
+
+        if (user == null)
+            return NotFound();
+
+        user.CalorieGoal = request.CalorieGoal;
+        _repo.Update(user);
+
+        return Ok(new { calorieGoal = user.CalorieGoal });
+    }
+}
+
+public class UpdateCalorieGoalRequest
+{
+    public int? CalorieGoal { get; set; }
 }
