@@ -1,5 +1,6 @@
 ﻿using Backend_Classes.Models;
 using Microsoft.EntityFrameworkCore;
+using Backend_Classes.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,7 +8,7 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Backend_Classes.Repositories;
 
-public class MealRepository : RepositoryBase<Meal>
+public class MealRepository : RepositoryBase<Meal>, IMealRepository
 {
     public IEnumerable<Meal> GetByUser(int userid)
     {
@@ -35,14 +36,14 @@ public class MealRepository : RepositoryBase<Meal>
         using DbContext context = CreateDbContext();
 
         Meal? existingMeal = context.Set<Meal>()
-            .Include(m => m.Items)
+            .Include(m => m.MealItems)
             .FirstOrDefault(m => m.Id == updatedMeal.Id);
 
         existingMeal.Name = updatedMeal.Name;
-        existingMeal.Items.Clear();
-        foreach (MealItem i in updatedMeal.Items)
+        existingMeal.MealItems.Clear();
+        foreach (MealItems i in updatedMeal.MealItems)
         {
-            existingMeal.Items.Add(new MealItem
+            existingMeal.MealItems.Add(new MealItems
             {
                 Name = i.Name,
                 Grams = i.Grams,

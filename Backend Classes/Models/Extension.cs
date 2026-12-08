@@ -32,3 +32,31 @@ public partial class SimpleIngredient
     }
 
 }
+
+public partial class Meal : IHasId
+{
+    public Meal() { }
+    public Meal(int id, int userId, string name, DateTime date)
+    {
+        Id = id;
+        UserId = userId;
+        Name = name;
+        Date = date;
+    }
+}
+
+public partial class MealItems : IHasId
+{
+    public MealItems() { }
+    public MealItems(int id, int mealId, string name, double grams, double kcal, double protein, double carbs, double fat)
+    {
+        Id = id;
+        MealId = mealId;
+        Name = name;
+        Grams = grams;
+        Kcal = kcal;
+        Protein = protein;
+        Carbs = carbs;
+        Fat = fat;
+    }
+}

@@ -17,9 +17,9 @@ public partial class WeightDBContext : DbContext
     {
     }
 
-    public virtual DbSet<MealItems> MealItems { get; set; }
+    public virtual DbSet<Meal> Meal { get; set; }
 
-    public virtual DbSet<Meals> Meals { get; set; }
+    public virtual DbSet<MealItems> MealItems { get; set; }
 
     public virtual DbSet<SimpleIngredient> SimpleIngredient { get; set; }
 
@@ -31,6 +31,21 @@ public partial class WeightDBContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Meal>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Meal__3214EC07C0E93D0D");
+
+            entity.Property(e => e.Name)
+                .IsRequired()
+                .HasMaxLength(200)
+                .HasDefaultValue("");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Meal)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Meal_User");
+        });
+
         modelBuilder.Entity<MealItems>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__MealItem__3214EC077A6648AA");
@@ -42,21 +57,8 @@ public partial class WeightDBContext : DbContext
 
             entity.HasOne(d => d.Meal).WithMany(p => p.MealItems)
                 .HasForeignKey(d => d.MealId)
-                .HasConstraintName("FK_MealItems_Meals");
-        });
-
-        modelBuilder.Entity<Meals>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Meals__3214EC077544C694");
-
-            entity.Property(e => e.Måltidstype)
-                .IsRequired()
-                .HasMaxLength(100)
-                .HasDefaultValue("");
-            entity.Property(e => e.Name)
-                .IsRequired()
-                .HasMaxLength(200)
-                .HasDefaultValue("");
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_MealItems_Meal");
         });
 
         modelBuilder.Entity<SimpleIngredient>(entity =>

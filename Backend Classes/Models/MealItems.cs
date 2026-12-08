@@ -23,5 +23,5 @@ public partial class MealItems
 
     public double Fat { get; set; }
 
-    public virtual Meals Meal { get; set; }
+    public virtual Meal Meal { get; set; }
 }

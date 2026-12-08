@@ -16,4 +16,6 @@ public partial class User
     public string Password { get; set; }
 
     public int? CalorieGoal { get; set; }
+
+    public virtual ICollection<Meal> Meal { get; set; } = new List<Meal>();
 }
