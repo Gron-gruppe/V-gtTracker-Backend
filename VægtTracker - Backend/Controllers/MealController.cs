@@ -15,12 +15,12 @@ namespace VægtTracker___Backend.Controllers
     {
 
         private readonly MealRepository _repo;
-        private readonly UserRepository _userRepo;
+        private readonly IUserRepository _userRepo;
 
         public MealController(MealRepository repo, IUserRepository userRepo)
         {
             _repo = repo;
-            _userRepo = (UserRepository?)userRepo;   
+            _userRepo = userRepo;
         }
 
         private int CurrentUserId
@@ -37,7 +37,20 @@ namespace VægtTracker___Backend.Controllers
         }
 
         [HttpGet]
-        public IEnumerable<Meal> Get() => _repo.GetByUser(CurrentUserId);
+        public ActionResult<IEnumerable<Meal>> Get()
+        {
+            string? email = User.FindFirstValue(ClaimTypes.Email)
+                         ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            User? user = string.IsNullOrWhiteSpace(email)
+                ? null
+                : _userRepo.GetUserByEmail(email);
+
+            if (user == null)
+                return Unauthorized();
+
+            return Ok(_repo.GetByUser(user.Id));
+        }
 
         [HttpPost]
         public ActionResult<Meal> Post(Meal meal)
