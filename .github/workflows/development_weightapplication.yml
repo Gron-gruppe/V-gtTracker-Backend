@@ -7,7 +7,6 @@ on:
   push:
     branches:
       - 'Development'
-      - 'FixMeal'
   workflow_dispatch:
 
 jobs:
