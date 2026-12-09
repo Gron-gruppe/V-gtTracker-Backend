@@ -10,10 +10,13 @@ namespace Backend_Classes.Repositories;
 
 public class MealRepository : RepositoryBase<Meal>, IMealRepository
 {
-    public IEnumerable<Meal> GetByUser(int userid)
+    public IEnumerable<Meal> GetByUser(int userId)
     {
-        return Data.Values
-            .Where(m => m.UserId == userid)
+        using DbContext context = CreateDbContext();
+
+        return context.Set<Meal>()
+            .Include(m => m.MealItems)
+            .Where(m => m.UserId == userId)
             .OrderByDescending(m => m.Date)
             .ToList();
     }
@@ -22,14 +25,43 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
     {
         using DbContext context = CreateDbContext();
 
-        meal.Id = 0;
         if (meal.Date == default)
         {
-            meal.Date = DateTime.Now;
+            meal.Date = DateTime.UtcNow;
         }
-        context.Add(meal);
+
+        Meal newMeal = new Meal
+        {
+            UserId = meal.UserId,
+            Name = meal.Name,
+            Date = meal.Date
+        };
+
+        context.Set<Meal>().Add(newMeal);
         context.SaveChanges();
-        return base.Create(meal);
+
+        foreach (MealItems item in meal.MealItems)
+        {
+            MealItems newItem = new MealItems
+            {
+                MealId = newMeal.Id,
+                Name = item.Name,
+                Grams = item.Grams,
+                Kcal = item.Kcal,
+                Protein = item.Protein,
+                Carbs = item.Carbs,
+                Fat = item.Fat
+            };
+
+            context.Set<MealItems>().Add(newItem);
+            newMeal.MealItems.Add(newItem);
+        }
+
+        context.SaveChanges();
+
+        Data[newMeal.Id] = newMeal;
+
+        return newMeal;
     }
     public Meal Update(Meal updatedMeal)
     {

@@ -53,10 +53,21 @@ namespace VægtTracker___Backend.Controllers
         }
 
         [HttpPost]
-        public ActionResult<Meal> Post(Meal meal)
+        public ActionResult<Meal> Post([FromBody] Meal meal)
         {
-            meal.UserId = CurrentUserId;     
-            return Created("", _repo.Create(meal));
+            if (meal.MealItems == null || meal.MealItems.Count == 0)
+            {
+                return BadRequest("Måltidet indeholder ingen ingredienser.");
+            }
+
+            meal.UserId = CurrentUserId;
+
+            Meal createdMeal = _repo.Create(meal);
+
+            return StatusCode(
+                StatusCodes.Status201Created,
+                createdMeal
+            );
         }
 
         [HttpPut("{id}")]
