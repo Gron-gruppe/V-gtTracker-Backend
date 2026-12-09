@@ -55,14 +55,23 @@ public class MealController : Controller
     }
 
     [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [HttpPost]
     public ActionResult<Meal> Post(CreateMealRequest request)
     {
-        Meal meal = new()
+        if (request.MealItems == null || request.MealItems.Count == 0)
         {
+            return BadRequest("Måltidet skal indeholde mindst én ingrediens.");
+        }
+
+        Meal meal = new Meal
+        {
+            UserId = CurrentUserId,
             Name = request.Name,
-            Date = request.Date,
+            Date = request.Date == default
+                ? DateTime.UtcNow
+                : request.Date,
             MealItems = request.MealItems.Select(item => new MealItems
             {
                 Name = item.Name,
@@ -74,8 +83,9 @@ public class MealController : Controller
             }).ToList()
         };
 
-        meal.UserId = CurrentUserId;     
-        return Created("", _repo.Create(meal));
+        Meal createdMeal = _repo.Create(meal);
+
+        return StatusCode(StatusCodes.Status201Created, createdMeal);
     }
 
     [ProducesResponseType(StatusCodes.Status200OK)]
