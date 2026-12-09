@@ -24,53 +24,38 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
     public override Meal Create(Meal meal)
     {
         using WeightDBContext context = new WeightDBContext();
-        using var transaction = context.Database.BeginTransaction();
 
-        try
+        Meal newMeal = new Meal
         {
-            // Gem kun Meal først
-            Meal newMeal = new Meal
+            UserId = meal.UserId,
+            Name = meal.Name,
+            Date = meal.Date
+        };
+
+        context.Set<Meal>().Add(newMeal);
+        context.SaveChanges();
+
+        foreach (MealItems item in meal.MealItems)
+        {
+            MealItems newMealItem = new MealItems
             {
-                UserId = meal.UserId,
-                Name = meal.Name,
-                Date = meal.Date == default
-                    ? DateTime.UtcNow
-                    : meal.Date
+                MealId = newMeal.Id,
+                Name = item.Name,
+                Grams = item.Grams,
+                Kcal = item.Kcal,
+                Protein = item.Protein,
+                Carbs = item.Carbs,
+                Fat = item.Fat
             };
 
-            context.Set<Meal>().Add(newMeal);
-            context.SaveChanges();
-
-            // newMeal.Id er nu genereret af SQL Server
-            foreach (MealItems item in meal.MealItems)
-            {
-                MealItems newItem = new MealItems
-                {
-                    MealId = newMeal.Id,
-                    Name = item.Name,
-                    Grams = item.Grams,
-                    Kcal = item.Kcal,
-                    Protein = item.Protein,
-                    Carbs = item.Carbs,
-                    Fat = item.Fat
-                };
-
-                context.Set<MealItems>().Add(newItem);
-            }
-
-            context.SaveChanges();
-            transaction.Commit();
-
-            // Returnér måltidet med de gemte MealItems
-            return context.Set<Meal>()
-                .Include(m => m.MealItems)
-                .First(m => m.Id == newMeal.Id);
+            context.Set<MealItems>().Add(newMealItem);
         }
-        catch
-        {
-            transaction.Rollback();
-            throw;
-        }
+
+        context.SaveChanges();
+
+        return context.Set<Meal>()
+            .Include(m => m.MealItems)
+            .First(m => m.Id == newMeal.Id);
     }
 
     public Meal Update(Meal updatedMeal)

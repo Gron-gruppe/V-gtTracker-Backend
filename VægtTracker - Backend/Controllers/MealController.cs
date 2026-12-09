@@ -60,32 +60,50 @@ public class MealController : Controller
     [HttpPost]
     public ActionResult<Meal> Post(CreateMealRequest request)
     {
-        if (request.MealItems == null || request.MealItems.Count == 0)
+        try
         {
-            return BadRequest("Måltidet skal indeholde mindst én ingrediens.");
-        }
-
-        Meal meal = new Meal
-        {
-            UserId = CurrentUserId,
-            Name = request.Name,
-            Date = request.Date == default
-                ? DateTime.UtcNow
-                : request.Date,
-            MealItems = request.MealItems.Select(item => new MealItems
+            if (request.MealItems == null || request.MealItems.Count == 0)
             {
-                Name = item.Name,
-                Grams = item.Grams,
-                Kcal = item.Kcal,
-                Protein = item.Protein,
-                Carbs = item.Carbs,
-                Fat = item.Fat
-            }).ToList()
-        };
+                return BadRequest("Requesten indeholder ingen MealItems.");
+            }
 
-        Meal createdMeal = _repo.Create(meal);
+            Meal meal = new Meal
+            {
+                UserId = CurrentUserId,
+                Name = request.Name,
+                Date = request.Date == default
+                    ? DateTime.UtcNow
+                    : request.Date,
 
-        return StatusCode(StatusCodes.Status201Created, createdMeal);
+                MealItems = request.MealItems.Select(item => new MealItems
+                {
+                    Name = item.Name,
+                    Grams = item.Grams,
+                    Kcal = item.Kcal,
+                    Protein = item.Protein,
+                    Carbs = item.Carbs,
+                    Fat = item.Fat
+                }).ToList()
+            };
+
+            Meal createdMeal = _repo.Create(meal);
+
+            return StatusCode(
+                StatusCodes.Status201Created,
+                createdMeal
+            );
+        }
+        catch (Exception ex)
+        {
+            string message = ex.ToString();
+
+            Console.WriteLine(message);
+
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                message
+            );
+        }
     }
 
     [ProducesResponseType(StatusCodes.Status200OK)]
