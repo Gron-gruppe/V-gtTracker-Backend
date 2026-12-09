@@ -26,8 +26,7 @@ namespace VægtTracker___Backend.Controllers
         }
 
         [HttpGet("search")]
-        public ActionResult<IEnumerable<SimpleIngredient>>
-            Search([FromQuery] string term)
+        public ActionResult<IEnumerable<SimpleIngredient>> Search([FromQuery] string term)
         {
             return Ok(_repository.Search(term));
         }
