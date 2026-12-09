@@ -36,6 +36,8 @@ namespace VægtTracker___Backend.Controllers
             }
         }
 
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [HttpGet]
         public ActionResult<IEnumerable<Meal>> Get()
         {
@@ -52,13 +54,32 @@ namespace VægtTracker___Backend.Controllers
             return Ok(_repo.GetByUser(user.Id));
         }
 
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [HttpPost]
-        public ActionResult<Meal> Post(Meal meal)
+        public ActionResult<Meal> Post(CreateMealRequest request)
         {
+            Meal meal = new()
+            {
+                Name = request.Name,
+                Date = request.Date,
+                MealItems = request.MealItems.Select(item => new MealItems
+                {
+                    Name = item.Name,
+                    Grams = item.Grams,
+                    Kcal = item.Kcal,
+                    Protein = item.Protein,
+                    Carbs = item.Carbs,
+                    Fat = item.Fat
+                }).ToList()
+            };
+
             meal.UserId = CurrentUserId;     
             return Created("", _repo.Create(meal));
         }
 
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpPut("{id}")]
         public ActionResult<Meal> Put(int id, Meal meal)
         {
@@ -68,6 +89,8 @@ namespace VægtTracker___Backend.Controllers
             catch (ArgumentException ex) { return BadRequest(ex.Message); }
         }
 
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpDelete("{id}")]
         public ActionResult Delete(int id)
             => _repo.Delete(id, CurrentUserId) ? Ok() : NotFound();

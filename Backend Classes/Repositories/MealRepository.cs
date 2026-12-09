@@ -12,7 +12,10 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
 {
     public IEnumerable<Meal> GetByUser(int userid)
     {
-        return Data.Values
+        using DbContext context = CreateDbContext();
+
+        return context.Set<Meal>()
+            .Include(m => m.MealItems)
             .Where(m => m.UserId == userid)
             .OrderByDescending(m => m.Date)
             .ToList();
@@ -27,6 +30,14 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
         {
             meal.Date = DateTime.Now;
         }
+
+        foreach (MealItems item in meal.MealItems)
+        {
+            item.Id = 0;
+            item.MealId = 0;
+            item.Meal = meal;
+        }
+
         context.Add(meal);
         context.SaveChanges();
         return base.Create(meal);

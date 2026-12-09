@@ -2,6 +2,7 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace Backend_Classes.Models;
 
@@ -23,5 +24,6 @@ public partial class MealItems
 
     public double Fat { get; set; }
 
+    [JsonIgnore]
     public virtual Meal Meal { get; set; }
 }

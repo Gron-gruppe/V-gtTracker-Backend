@@ -2,9 +2,9 @@ name: .NET API CI Pipeline
 
 on:
   push:
-    branches: [ "main", "master", "Development" ]
+    branches: [ "main", "master", "Development", "FixMeal" ]
   pull_request:
-    branches: [ "main", "master", "Development" ]
+    branches: [ "main", "master", "Development", "FixMeal" ]
 
 jobs:
   build-and-test:
