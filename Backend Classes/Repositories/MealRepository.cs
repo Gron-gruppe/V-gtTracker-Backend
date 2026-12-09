@@ -25,6 +25,15 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
     {
         using WeightDBContext context = new WeightDBContext();
 
+        // DEBUG: Kontroller data modtaget fra controlleren
+        Console.WriteLine("=== CREATE MEAL START ===");
+        Console.WriteLine($"UserId: {meal.UserId}");
+        Console.WriteLine($"Meal name: {meal.Name}");
+        Console.WriteLine($"Meal date: {meal.Date}");
+        Console.WriteLine(
+            $"Number of MealItems: {meal.MealItems?.Count ?? 0}"
+        );
+
         Meal newMeal = new Meal
         {
             UserId = meal.UserId,
@@ -32,11 +41,28 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
             Date = meal.Date
         };
 
+        Console.WriteLine("Forsøger at gemme Meal...");
+
         context.Set<Meal>().Add(newMeal);
         context.SaveChanges();
 
+        // Hvis denne vises, blev Meal gemt korrekt
+        Console.WriteLine(
+            $"Meal blev gemt med Id: {newMeal.Id}"
+        );
+
         foreach (MealItems item in meal.MealItems)
         {
+            // DEBUG: Kontroller den enkelte ingrediens
+            Console.WriteLine("Forsøger at gemme MealItem:");
+            Console.WriteLine($"Name: {item.Name}");
+            Console.WriteLine($"Grams: {item.Grams}");
+            Console.WriteLine($"Kcal: {item.Kcal}");
+            Console.WriteLine($"Protein: {item.Protein}");
+            Console.WriteLine($"Carbs: {item.Carbs}");
+            Console.WriteLine($"Fat: {item.Fat}");
+            Console.WriteLine($"MealId bliver: {newMeal.Id}");
+
             MealItems newMealItem = new MealItems
             {
                 MealId = newMeal.Id,
@@ -51,12 +77,18 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
             context.Set<MealItems>().Add(newMealItem);
         }
 
+        Console.WriteLine("Forsøger at gemme alle MealItems...");
+
         context.SaveChanges();
+
+        Console.WriteLine("MealItems blev gemt korrekt.");
+        Console.WriteLine("=== CREATE MEAL SLUT ===");
 
         return context.Set<Meal>()
             .Include(m => m.MealItems)
             .First(m => m.Id == newMeal.Id);
     }
+
 
     public Meal Update(Meal updatedMeal)
     {
