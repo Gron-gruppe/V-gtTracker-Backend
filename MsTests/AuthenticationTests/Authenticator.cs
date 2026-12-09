@@ -22,6 +22,7 @@ public class AuthenticatorTests
 
     [TestMethod]
     [DataRow("jad@gmail.com", "false")]
+    [DataRow("false","23")]
     public void Authenticate_Fail(string email, string password) {
         IUserRepository repo = new UserRepository();
         Authenticator authenticator = new Authenticator(repo);
@@ -30,4 +31,6 @@ public class AuthenticatorTests
 
         Assert.IsFalse(result);
     }
+
+
 }

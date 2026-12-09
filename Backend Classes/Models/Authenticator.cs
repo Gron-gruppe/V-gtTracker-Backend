@@ -3,27 +3,25 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Backend_Classes.Models
+namespace Backend_Classes.Models;
+
+public class Authenticator
 {
-    public class Authenticator
+    private IUserRepository _userRepository;
+    
+    public Authenticator(IUserRepository userRepository)
     {
-        private IUserRepository _userRepository;
+        _userRepository = userRepository;
+    }
 
-        
-        public Authenticator(IUserRepository userRepository)
+    public bool Authenticate(string email, string password)
+    {
+        User? user = _userRepository.GetAllUsers().FirstOrDefault(u => u.Email == email);
+        if (user == null)
         {
-            _userRepository = userRepository;
+            return false; // User not found
         }
-
-        public bool Authenticate(string email, string password)
-        {
-            var user = _userRepository.GetAllUsers().FirstOrDefault(u => u.Email == email);
-            if (user == null)
-            {
-                return false; // User not found
-            }
-            // Hash the provided password with the same salt used for the stored password
-            return user.Password == _userRepository.hashPassword(password);
-        }
+        // Hash the provided password with the same salt used for the stored password
+        return user.Password == _userRepository.hashPassword(password);
     }
 }
