@@ -57,8 +57,9 @@ namespace VægtTracker___Backend.Controllers
 
         [HttpGet]
         [Route("/GetDailyCalories")]
-        public ActionResult<double> GetDailyCalories(int userId) {
-            return _mealRepo.GetDailyCaloriesOfUser(userId);
+        public ActionResult<double> GetDailyCalories([FromBody] string email) {
+            User user = _userRepo.GetUserByEmail(email);
+            return _mealRepo.GetDailyCaloriesOfUser(user.Id);
         }
 
         [HttpPost]
