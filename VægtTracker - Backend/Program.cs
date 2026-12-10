@@ -78,6 +78,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddSingleton<VaegtApi.WeightRepository>();
 builder.Services.AddSingleton<ISimpleIngredientRepository, SimpleIngredientRepository>();
 builder.Services.AddSingleton<MealRepository>();
+builder.Services.AddSingleton<MealItemsRepository>();
 builder.Services.AddSingleton<IUserRepository, UserRepository>();
 builder.Services.AddSingleton<Authenticator>();
 

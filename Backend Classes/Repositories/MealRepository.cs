@@ -10,6 +10,14 @@ namespace Backend_Classes.Repositories;
 
 public class MealRepository : RepositoryBase<Meal>, IMealRepository
 {
+    private MealItemsRepository _itemsRepository;
+
+    public MealRepository(MealItemsRepository itemsRepository)
+    {
+        _itemsRepository = itemsRepository;
+    }
+    
+    
     public IEnumerable<Meal> GetByUser(int userId)
     {
         using DbContext context = CreateDbContext();
@@ -95,5 +103,25 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
         Meal? meal = Data.GetValueOrDefault(id);
         if (meal == null || meal.UserId != userId) return false;
         return Delete(id);
+    }
+
+    public double GetDailyCaloriesOfUser(int userId) {
+        IEnumerable<Meal>  meals =   Data.Select(x => x.Value);
+
+        var today = DateTime.Today;
+        var tomorrow = today.AddDays(1);
+
+        meals = meals.Where(m => m.Date >= today && m.Date < tomorrow && m.UserId == userId).ToList();
+
+        List<MealItems> mealItems = new List<MealItems>();
+        foreach (Meal meal in meals) 
+        {
+            IEnumerable<MealItems> items = _itemsRepository.GetMealItemsByMealId(meal.Id);
+            foreach (var item in items) 
+            { 
+                mealItems.Add(item);
+            }
+        }
+        return mealItems.Sum(x => x.Kcal);
     }
 }

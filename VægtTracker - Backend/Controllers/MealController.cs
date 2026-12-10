@@ -14,12 +14,15 @@ namespace VægtTracker___Backend.Controllers
     public class MealController : Controller
     {
 
-        private readonly MealRepository _repo;
+        private readonly MealRepository _mealRepo;
+
+        private readonly MealItemsRepository _mealItemsRepository;
         private readonly IUserRepository _userRepo;
 
-        public MealController(MealRepository repo, IUserRepository userRepo)
+        public MealController(MealRepository mealRepository, MealItemsRepository mealItemsRepository, IUserRepository userRepo)
         {
-            _repo = repo;
+            _mealRepo = mealRepository;
+            _mealItemsRepository = mealItemsRepository;
             _userRepo = userRepo;
         }
 
@@ -49,7 +52,13 @@ namespace VægtTracker___Backend.Controllers
             if (user == null)
                 return Unauthorized();
 
-            return Ok(_repo.GetByUser(user.Id));
+            return Ok(_mealRepo.GetByUser(user.Id));
+        }
+
+        [HttpGet]
+        [Route("/GetDailyCalories")]
+        public ActionResult<double> GetDailyCalories(int userId) {
+            return _mealRepo.GetDailyCaloriesOfUser(userId);
         }
 
         [HttpPost]
@@ -62,7 +71,7 @@ namespace VægtTracker___Backend.Controllers
 
             meal.UserId = CurrentUserId;
 
-            Meal createdMeal = _repo.Create(meal);
+            Meal createdMeal = _mealRepo.Create(meal);
 
             return StatusCode(
                 StatusCodes.Status201Created,
@@ -75,13 +84,13 @@ namespace VægtTracker___Backend.Controllers
         {
             meal.Id = id;
             meal.UserId = CurrentUserId;
-            try { return Ok(_repo.Update(meal)); }
+            try { return Ok(_mealRepo.Update(meal)); }
             catch (ArgumentException ex) { return BadRequest(ex.Message); }
         }
 
         [HttpDelete("{id}")]
         public ActionResult Delete(int id)
-            => _repo.Delete(id, CurrentUserId) ? Ok() : NotFound();
+            => _mealRepo.Delete(id, CurrentUserId) ? Ok() : NotFound();
     }
 
 }
