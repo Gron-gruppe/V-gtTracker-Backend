@@ -75,12 +75,12 @@ builder.Services.AddCors(options =>
                               });
 });
 
-builder.Services.AddSingleton<VaegtApi.WeightRepository>();
-builder.Services.AddSingleton<ISimpleIngredientRepository, SimpleIngredientRepository>();
-builder.Services.AddSingleton<MealRepository>();
-builder.Services.AddSingleton<MealItemsRepository>();
-builder.Services.AddSingleton<IUserRepository, UserRepository>();
-builder.Services.AddSingleton<Authenticator>();
+builder.Services.AddScoped<VaegtApi.WeightRepository>();
+builder.Services.AddScoped<ISimpleIngredientRepository, SimpleIngredientRepository>();
+builder.Services.AddScoped<MealRepository>();
+builder.Services.AddScoped<MealItemsRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<Authenticator>();
 
 builder.Services.AddHttpClient<IOpenFoodFactsService, OpenFoodFactsService>(c =>
 {
