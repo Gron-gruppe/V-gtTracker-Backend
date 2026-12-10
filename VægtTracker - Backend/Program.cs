@@ -75,7 +75,7 @@ builder.Services.AddCors(options =>
                               });
 });
 
-builder.Services.AddScoped<VaegtApi.WeightRepository>();
+builder.Services.AddSingleton<VaegtApi.WeightRepository>();
 builder.Services.AddScoped<ISimpleIngredientRepository, SimpleIngredientRepository>();
 builder.Services.AddScoped<MealRepository>();
 builder.Services.AddScoped<MealItemsRepository>();
