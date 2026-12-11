@@ -118,9 +118,30 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
     }
     public bool Delete(int id, int userId)
     {
-        Meal? meal = Data.GetValueOrDefault(id);
-        if (meal == null || meal.UserId != userId) return false;
-        return Delete(id);
+        using DbContext context = CreateDbContext();
+
+        Meal? meal = context.Set<Meal>()
+            .Include(m => m.MealItems)
+            .FirstOrDefault(m =>
+                m.Id == id &&
+                m.UserId == userId);
+
+        if (meal == null)
+        {
+            return false;
+        }
+
+        // MealItems skal slettes først på grund af foreign key
+        context.Set<MealItems>().RemoveRange(meal.MealItems);
+
+        // Derefter kan selve Meal slettes
+        context.Set<Meal>().Remove(meal);
+
+        context.SaveChanges();
+
+        Data.Remove(id);
+
+        return true;
     }
 
     public double GetDailyCaloriesOfUser(int userId) {
