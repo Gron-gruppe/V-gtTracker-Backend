@@ -77,25 +77,43 @@ public class MealRepository : RepositoryBase<Meal>, IMealRepository
 
         Meal? existingMeal = context.Set<Meal>()
             .Include(m => m.MealItems)
-            .FirstOrDefault(m => m.Id == updatedMeal.Id);
+            .FirstOrDefault(m =>
+                m.Id == updatedMeal.Id &&
+                m.UserId == updatedMeal.UserId);
 
-        existingMeal.Name = updatedMeal.Name;
-        existingMeal.MealItems.Clear();
-        foreach (MealItems i in updatedMeal.MealItems)
+        if (existingMeal == null)
         {
-            existingMeal.MealItems.Add(new MealItems
-            {
-                Name = i.Name,
-                Grams = i.Grams,
-                Kcal = i.Kcal,
-                Protein = i.Protein,
-                Carbs = i.Carbs,
-                Fat = i.Fat
-            });
+            throw new ArgumentException("Måltidet blev ikke fundet.");
         }
 
+        existingMeal.Name = updatedMeal.Name;
+
+        if (updatedMeal.Date != default)
+        {
+            existingMeal.Date = updatedMeal.Date;
+        }
+
+        // Slet de gamle MealItems fysisk fra databasen
+        context.Set<MealItems>().RemoveRange(existingMeal.MealItems);
+
+        // Opret de redigerede MealItems på ny
+        existingMeal.MealItems = updatedMeal.MealItems
+            .Select(item => new MealItems
+            {
+                MealId = existingMeal.Id,
+                Name = item.Name,
+                Grams = item.Grams,
+                Kcal = item.Kcal,
+                Protein = item.Protein,
+                Carbs = item.Carbs,
+                Fat = item.Fat
+            })
+            .ToList();
+
         context.SaveChanges();
+
         Data[existingMeal.Id] = existingMeal;
+
         return existingMeal;
     }
     public bool Delete(int id, int userId)
